@@ -1,0 +1,203 @@
+// ============================================================================
+// Insurance Renewal Pipeline — Dynamic DAX Measures
+// Model Fact Table: fact_renewals
+// ============================================================================
+
+// --- 1. Policy Volume & Renewal Performance --------------------------------
+Total Policies =
+COUNTROWS(fact_renewals)
+
+Renewed Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[STATUS] = "RENEWED"
+)
+
+Not Renewed Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[STATUS] = "NOT RENEWED"
+)
+
+Pending Client Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[STATUS] = "PENDING CLIENT"
+)
+
+In Progress Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[STATUS] = "IN PROGRESS"
+)
+
+Escalated Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[STATUS] = "ESCALATED"
+)
+
+Renewal Rate % =
+DIVIDE([Renewed Policies], [Total Policies], 0)
+
+Non-Renewal Rate % =
+DIVIDE([Not Renewed Policies], [Total Policies], 0)
+
+// --- 2. Overdue & At-Risk Policies -----------------------------------------
+Overdue Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[IS_OVERDUE] = TRUE()
+)
+
+At-Risk Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[IS_AT_RISK] = TRUE()
+)
+
+At-Risk Rate % =
+DIVIDE([At-Risk Policies], [Total Policies], 0)
+
+At-Risk Premium =
+CALCULATE(
+    SUM(fact_renewals[NEW_PREMIUM]),
+    fact_renewals[IS_AT_RISK] = TRUE()
+)
+
+At-Risk Premium (Lakhs) =
+DIVIDE([At-Risk Premium], 100000, 0)
+
+Avg Days Overdue =
+CALCULATE(
+    AVERAGE(fact_renewals[DAYS_OVERDUE]),
+    fact_renewals[DAYS_OVERDUE] > 0
+)
+
+// --- 3. Premium Value & Growth (PR_RATIO) ----------------------------------
+Total Premium at Renewal =
+SUM(fact_renewals[PREMIUM_AT_RENEWAL])
+
+Total New Premium =
+SUM(fact_renewals[NEW_PREMIUM])
+
+Total Gross Premium =
+SUM(fact_renewals[GROSS_PREMIUM])
+
+Total New Premium (Lakhs) =
+SUM(fact_renewals[LAC_PREMIUM])
+
+Renewed Premium =
+CALCULATE(
+    SUM(fact_renewals[NEW_PREMIUM]),
+    fact_renewals[STATUS] = "RENEWED"
+)
+
+Total Premium Growth =
+SUM(fact_renewals[PREMIUM_DIFF])
+
+Premium Growth % =
+DIVIDE([Total Premium Growth], [Total Premium at Renewal], 0)
+
+Average PR Ratio =
+AVERAGE(fact_renewals[PR_RATIO])
+
+Weighted PR Ratio =
+DIVIDE([Total New Premium], [Total Premium at Renewal], 0)
+
+// --- 4. RM Performance & Client Contact Coverage ---------------------------
+Contacted Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[CLIENT_CONTACTED] = "Yes"
+)
+
+Client Contact Coverage % =
+DIVIDE([Contacted Policies], [Total Policies], 0)
+
+Contacted Renewal Rate % =
+DIVIDE(
+    CALCULATE(COUNTROWS(fact_renewals), fact_renewals[STATUS] = "RENEWED", fact_renewals[CLIENT_CONTACTED] = "Yes"),
+    [Contacted Policies],
+    0
+)
+
+Avg Days Since Contacted =
+AVERAGE(fact_renewals[DAYS_SINCE_CONTACTED])
+
+Avg Request Turnaround (Hrs) =
+AVERAGE(fact_renewals[REQUEST_TURNAROUND_HOURS])
+
+Active RMs =
+DISTINCTCOUNT(fact_renewals[RM_ENTRA_ID])
+
+Policies per RM =
+DIVIDE([Total Policies], [Active RMs], 0)
+
+// --- 5. Data Quality & Stakeholder Trust Indicators ------------------------
+KPI-Verified Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[IS_FINANCIAL_KPI_VALID] = TRUE()
+)
+
+KPI-Verified Rate % =
+DIVIDE([KPI-Verified Policies], [Total Policies], 0)
+
+Natively Clean Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[DQ_TIER] = "Clean (No Source Issues)"
+)
+
+Auto-Remediated Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[DQ_TIER] = "Auto-Remediated (KPI-Verified)"
+)
+
+Residual Ops Gap Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[DQ_TIER] = "Residual Ops Gap (KPI-Valid)"
+)
+
+Policies with Source DQ Flags =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[HAS_ANY_DQ_ISSUE] = TRUE()
+)
+
+Clean Source Rate % =
+DIVIDE([Natively Clean Policies], [Total Policies], 0)
+
+Auto-Remediated Rate % =
+DIVIDE([Auto-Remediated Policies], [Total Policies], 0)
+
+Residual Ops Gap Rate % =
+DIVIDE([Residual Ops Gap Policies], [Total Policies], 0)
+
+Valid Contact Policies =
+CALCULATE(
+    COUNTROWS(fact_renewals),
+    fact_renewals[IS_CONTACTABLE] = TRUE()
+)
+
+Valid Contact Coverage % =
+DIVIDE([Valid Contact Policies], [Total Policies], 0)
+
+Total DQ Flag Instances =
+SUM(fact_renewals[DQ_ISSUE_COUNT])
+
+// --- 6. Currency-Segregated Premium Measures (Prevent Mixed-Currency Confusion)
+INR New Premium =
+CALCULATE(
+    SUM(fact_renewals[NEW_PREMIUM]),
+    fact_renewals[CURRENCY] = "INR"
+)
+
+USD New Premium =
+CALCULATE(
+    SUM(fact_renewals[NEW_PREMIUM]),
+    fact_renewals[CURRENCY] = "USD"
+)

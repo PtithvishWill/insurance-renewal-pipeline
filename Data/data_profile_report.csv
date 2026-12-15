@@ -1,0 +1,35 @@
+table_name,column_name,issue_category,issue_description,affected_rows,total_rows,affected_pct,severity
+T1_Request_Log,ALL,Duplicates,Exact duplicate rows,49,8050,0.61,High
+T4_Renewal_Tracker,ALL,Duplicates,Exact duplicate rows,37,8040,0.46,High
+T1_Request_Log,UPDATED_TIME,Date Anomaly,UPDATED_TIME earlier than REQUESTED_TIME,30,8050,0.37,High
+T3_Policy_Master,ALL,Duplicates,Exact duplicate rows,29,8030,0.36,High
+T4_Renewal_Tracker,NEW_PREMIUM,Value Range,Negative NEW_PREMIUM (conflicts with PREMIUM),25,8040,0.31,High
+T3_Policy_Master,PREMIUM_AT_RENEWAL,Value Range,Negative PREMIUM_AT_RENEWAL,19,8030,0.24,High
+T3 vs T4,PREMIUM_AT_RENEWAL,Cross-Table,PREMIUM_AT_RENEWAL differs between Policy Master and Tracker,18,8000,0.22,High
+T4_Renewal_Tracker,PR_RATIO,Value Range,"PR_RATIO outside valid range [0, 5]",15,8040,0.19,High
+T2_Hierarchy_Master,RM_ENTRA_ID,Format / ID,Malformed RM_ENTRA_ID with 'RMRM' double prefix,4,85,4.71,High
+T2_Hierarchy_Master,ALL,Duplicates,Exact duplicate rows,3,85,3.53,High
+T4_Renewal_Tracker,POLICY_NUMBER,Duplicates,Near-duplicate POLICY_NUMBER (conflicting fields),3,8040,0.04,High
+T2_Hierarchy_Master,RM_ENTRA_ID,Duplicates,Near-duplicate RM_ENTRA_ID (conflicting fields),1,85,1.18,High
+T3_Policy_Master,POLICY_NUMBER,Duplicates,Near-duplicate POLICY_NUMBER (conflicting fields),1,8030,0.01,High
+T1_Request_Log,POLICY_NUMBER,Duplicates,Near-duplicate POLICY_NUMBER (conflicting fields),1,8050,0.01,High
+T1 vs T4,RM_ENTRA_ID,Cross-Table,Request Log RM_ENTRA_ID differs from Renewal Tracker owner RM,7899,8000,98.74,Info
+T3_Policy_Master,STATUS1,Standardization,Non-standard STATUS1 casing/spacing (Upcoming/Over Due/due),48,8030,0.6,Low
+T4_Renewal_Tracker,CURRENCY,Standardization,"Non-standard CURRENCY codes ('Rs', 'usd')",30,8040,0.37,Low
+T1_Request_Log,UPDATED_STATUS,Validity,UPDATED_STATUS recorded as 'UNKNOWN',20,8050,0.25,Low
+T2_Hierarchy_Master,REGION,Standardization,Inconsistent REGION casing (lowercase),5,85,5.88,Low
+T4_Renewal_Tracker,COMMENTS,Missing Values,Null / missing values in COMMENTS,894,8040,11.12,Medium
+T1_Request_Log,COMMENTS,Missing Values,Null / missing values in COMMENTS,859,8050,10.67,Medium
+T3_Policy_Master,PREMIUM_AT_RENEWAL,Missing Values,Null / missing values in PREMIUM_AT_RENEWAL,150,8030,1.87,Medium
+T4_Renewal_Tracker,CLIENT_NAME,Missing Values,Null / missing values in CLIENT_NAME,100,8040,1.24,Medium
+T3_Policy_Master,RENEWAL_DATE,Missing Values,Null / missing values in RENEWAL_DATE,80,8030,1.0,Medium
+T4_Renewal_Tracker,CLIENT_EMAIL_ADDRESS,Missing Values,Null / missing values in CLIENT_EMAIL_ADDRESS,80,8040,1.0,Medium
+T1_Request_Log,RM_NAME,Missing Values,Null / missing values in RM_NAME,61,8050,0.76,Medium
+T4_Renewal_Tracker,EDIT_APPROVAL,Missing Values,Null / missing values in EDIT_APPROVAL,61,8040,0.76,Medium
+T4_Renewal_Tracker,CLIENT_EMAIL_ADDRESS,Validity,Malformed CLIENT_EMAIL_ADDRESS format,50,8040,0.62,Medium
+T4_Renewal_Tracker,CLIENT_PHONE_NUMBER,Validity,Invalid short CLIENT_PHONE_NUMBER (< 10 digits),40,8040,0.5,Medium
+T4_Renewal_Tracker,NEW_POLICY_NUMBER,Business Rule,STATUS='RENEWED' missing NEW_POLICY_NUMBER,30,8040,0.37,Medium
+T3_Policy_Master,LOAD_DATE,Date Anomaly,Anomalous future LOAD_DATE (2026-12-31 vs 2026-04-15),15,8030,0.19,Medium
+T1_Request_Log,UPDATED_STATUS,Missing Values,Null / missing values in UPDATED_STATUS,10,8050,0.12,Medium
+T2_Hierarchy_Master,REGION,Missing Values,Null / missing values in REGION,5,85,5.88,Medium
+T2_Hierarchy_Master,BRANCH,Missing Values,Null / missing values in BRANCH,5,85,5.88,Medium

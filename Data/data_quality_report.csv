@@ -1,0 +1,32 @@
+rule_id,table,column,description,records_affected,total_records,pct_affected,remediation_action
+DQ_T2_BAD_RM_ID,T2_Hierarchy_Master,RM_ENTRA_ID,Double 'RMRM' prefix in RM_ENTRA_ID,4,85,4.71,Normalized 'RMRM' prefix to 'RM' before deduplication
+DQ_T2_REGION_CASE,T2_Hierarchy_Master,REGION,Inconsistent lowercase REGION values,5,85,5.88,Standardized REGION to Title Case before deduplication
+DQ_T2_EXACT_DUPS,T2_Hierarchy_Master,ALL,Exact duplicate hierarchy rows (post-normalization),5,85,5.88,Removed exact duplicates and preserved in rejected_duplicates_log.csv
+DQ_T2_PK_NEAR_DUPS,T2_Hierarchy_Master,RM_ENTRA_ID,Conflicting near-duplicate RM_ENTRA_ID records,0,80,0.0,Selected most complete record per RM_ENTRA_ID; logged rejected rows
+DQ_T2_MISSING_REGION,T2_Hierarchy_Master,REGION,Missing REGION in hierarchy master,4,80,5.0,Imputed REGION via RD_ENTRA_ID mapping
+DQ_T2_MISSING_BRANCH,T2_Hierarchy_Master,BRANCH,Missing BRANCH in hierarchy master,4,80,5.0,Imputed BRANCH via BM_ENTRA_ID mapping
+DQ_T3_EXACT_DUPS,T3_Policy_Master,ALL,Exact duplicate policy snapshot rows,29,8030,0.36,Removed exact duplicates and preserved in rejected_duplicates_log.csv
+DQ_T3_PK_NEAR_DUPS,T3_Policy_Master,POLICY_NUMBER,Conflicting near-duplicate POLICY_NUMBER records,1,8001,0.01,Selected valid non-negative record per POLICY_NUMBER; logged rejected rows
+DQ_T3_STATUS1_STD,T3_Policy_Master,STATUS1,Non-standard STATUS1 casing/spacing,48,8000,0.6,Standardized STATUS1 to uppercase without spaces
+DQ_T3_MISSING_RENEWAL_DATE,T3_Policy_Master,RENEWAL_DATE,Missing RENEWAL_DATE in Policy Master,80,8000,1.0,Flagged; imputed from T4_Renewal_Tracker during merge
+DQ_T3_NEG_PREMIUM,T3_Policy_Master,PREMIUM_AT_RENEWAL,Negative PREMIUM_AT_RENEWAL values,18,8000,0.22,Flagged and converted using abs(); reconciled against T4
+DQ_T3_MISSING_PREMIUM,T3_Policy_Master,PREMIUM_AT_RENEWAL,Missing PREMIUM_AT_RENEWAL values,150,8000,1.88,Flagged; imputed from T4_Renewal_Tracker during merge
+DQ_T3_BAD_LOAD_DATE,T3_Policy_Master,LOAD_DATE,Anomalous LOAD_DATE (2026-12-31 instead of 2026-04-15),15,8000,0.19,Preserved LOAD_DATE_RAW and standardized LOAD_DATE to 2026-04-15
+DQ_T1_EXACT_DUPS,T1_Request_Log,ALL,Exact duplicate request log rows,49,8050,0.61,Removed exact duplicates and preserved in rejected_duplicates_log.csv
+DQ_T1_PK_NEAR_DUPS,T1_Request_Log,POLICY_NUMBER,Conflicting near-duplicate POLICY_NUMBER records,1,8001,0.01,Retained valid non-UNKNOWN / latest record per POLICY_NUMBER; logged rejected rows
+DQ_T1_MISSING_RM_NAME,T1_Request_Log,RM_NAME,Missing RM_NAME in request log,60,8000,0.75,Imputed RM_NAME via RM_ENTRA_ID -> T2_Hierarchy_Master
+DQ_T1_UNKNOWN_STATUS,T1_Request_Log,UPDATED_STATUS,Missing or 'UNKNOWN' UPDATED_STATUS,29,8000,0.36,Standardized nulls to 'UNKNOWN' and flagged
+DQ_T1_UPDATED_BEFORE_REQ,T1_Request_Log,UPDATED_TIME,UPDATED_TIME earlier than REQUESTED_TIME,30,8000,0.38,Flagged anomaly; set turnaround hours to NaN for invalid timestamps
+DQ_T4_EXACT_DUPS,T4_Renewal_Tracker,ALL,Exact duplicate renewal tracker rows (post-normalization),37,8040,0.46,Removed exact duplicates and preserved in rejected_duplicates_log.csv
+DQ_T4_PK_NEAR_DUPS,T4_Renewal_Tracker,POLICY_NUMBER,Conflicting near-duplicate POLICY_NUMBER records,3,8003,0.04,Selected highest validity/recency record per POLICY_NUMBER; logged rejected rows
+DQ_T4_BAD_CURRENCY,T4_Renewal_Tracker,CURRENCY,"Non-standard currency codes ('Rs', 'usd')",30,8000,0.38,Standardized 'Rs' -> 'INR' and 'usd' -> 'USD' prior to deduplication
+DQ_T4_NEG_NEW_PREMIUM,T4_Renewal_Tracker,NEW_PREMIUM,Negative NEW_PREMIUM (conflicts with positive PREMIUM),24,8000,0.3,Replaced negative NEW_PREMIUM with authoritative PREMIUM
+DQ_T4_INVALID_PR_RATIO,T4_Renewal_Tracker,PR_RATIO,"PR_RATIO outside valid range [0, 5] (e.g., <0 or 99.9)",15,8000,0.19,"Recalculated PR_RATIO = round(NEW_PREMIUM / PREMIUM_AT_RENEWAL, 4)"
+DQ_T4_INVALID_PHONE,T4_Renewal_Tracker,CLIENT_PHONE_NUMBER,Short/incomplete phone numbers (< 10 digits),39,8000,0.49,Flagged via IS_VALID_PHONE=False (record retained)
+DQ_T4_INVALID_EMAIL,T4_Renewal_Tracker,CLIENT_EMAIL_ADDRESS,Missing or malformed client email addresses,130,8000,1.62,Flagged via IS_VALID_EMAIL=False (record retained)
+DQ_T4_MISSING_CLIENT_NAME,T4_Renewal_Tracker,CLIENT_NAME,Missing CLIENT_NAME,100,8000,1.25,Imputed 'Unknown Client' and flagged
+DQ_T4_MISSING_EDIT_APPROVAL,T4_Renewal_Tracker,EDIT_APPROVAL,Missing EDIT_APPROVAL status,60,8000,0.75,Imputed 'Unknown' and flagged
+DQ_T4_RENEWED_NO_NEW_POL,T4_Renewal_Tracker,NEW_POLICY_NUMBER,STATUS='RENEWED' missing NEW_POLICY_NUMBER,30,8000,0.38,Flagged for ops follow-up
+DQ_T3_T4_PREMIUM_MISMATCH,RENEWAL_MASTER,PREMIUM_AT_RENEWAL,Residual PREMIUM_AT_RENEWAL mismatch between T3 and T4 after T3 sign fix,0,8000,0.0,Retained T4 authoritative PREMIUM_AT_RENEWAL; flagged any residual mismatch
+DQ_T1_T4_RM_MISMATCH,RENEWAL_MASTER,RM_ENTRA_ID,Request log RM_ENTRA_ID differs from Renewal Tracker assigned RM,7899,8000,98.74,Preserved both RM_ENTRA_ID (owner) and REQ_RM_ENTRA_ID (requestor)
+DQ_T3_DAYS_TO_RENEWAL_MISMATCH,RENEWAL_MASTER,DAYS_TO_RENEWAL,DAYS_TO_RENEWAL diverges from (RENEWAL_DATE - 2026-04-17) by >2 days,40,8000,0.5,Standardized DAYS_TO_RENEWAL_CALC = (RENEWAL_DATE - 2026-04-17)

@@ -1,19 +1,17 @@
 # Insurance Renewal Pipeline — End-to-End Data Engineering Case Study
 
-> **Project Status: Core Pipeline Complete — BI Dashboard In Progress**
+> **Project Status: Complete — End-to-End Pipeline, Star Schema, Tests & Power BI Dashboard**
 >
 > **Completed:**
-> - Python-based ingestion and data profiling.
-> - Data cleaning, deduplication and cross-table reconciliation.
-> - Data-quality audit logging.
-> - Star schema modelling and referential integrity validation.
-> - Automated tests and dependency management.
+> - Python-based ingestion and data profiling (`src/01_ingest_and_profile.py`).
+> - Normalization-first data cleaning, deduplication (`rejected_duplicates_log.csv`), and cross-table reconciliation (`src/02_clean_and_merge.py`).
+> - Strict allow-list KPI validation and 3-tier Data Quality framework (`Data/data_quality_report.md`).
+> - Normalized 8-table Star Schema modeling and referential integrity validation (`src/03_build_star_schema.py`).
+> - Automated unit, integration, and idempotency test suite (`tests/test_pipeline.py` — 5/5 passing).
+> - Interactive Power BI Desktop report (`powerbi/Insurance_Renewal_Dashboard.pbix`) with **Executive Summary**, **RM performance**, and **Data Quality Audit** pages.
+> - Comprehensive end-to-end project documentation PDF (`Insurance_Renewal_Pipeline_Documentation.pdf`).
 >
-> **In Progress:**
-> - Final Power BI Desktop visual report assembly.
-> - Additional business-rule validation and dashboard verification.
->
-> *This project originated as a data engineering use-case assessment and has been further improved through additional validation, testing and documentation.*
+> *This project originated as a data engineering use-case assessment and has been completed with full validation, testing, documentation, and interactive BI reporting.*
 
 ---
 
@@ -52,13 +50,15 @@ insurance-renewal-pipeline/
 │   │   ├── dim_date.csv                 # Continuous calendar dimension (546 x 14)
 │   │   └── dim_dq_rules.csv             # Rule-level DQ summary for audit page
 │   ├── dax_measures.dax                 # Dynamic DAX measures for Power BI
-│   └── PowerBI_Setup_Guide.md           # Star Schema relationships & dashboard guide
+│   ├── PowerBI_Setup_Guide.md           # Star Schema relationships & dashboard guide
+│   └── Insurance_Renewal_Dashboard.pbix # Completed interactive Power BI report (3 pages)
 ├── src/
 │   ├── 01_ingest_and_profile.py         # Stage 1: Ingest, validate, stage & profile
 │   ├── 02_clean_and_merge.py            # Stage 2: Normalize, dedup, flag, reconcile & merge
 │   └── 03_build_star_schema.py          # Stage 3: Build Star Schema, DAX & BI guide
 ├── tests/
 │   └── test_pipeline.py                 # Automated unit, integration & idempotency tests
+├── Insurance_Renewal_Pipeline_Documentation.pdf  # Full end-to-end project documentation
 ├── requirements.txt                     # Python package dependencies
 └── README.md
 ```
